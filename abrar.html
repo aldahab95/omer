@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#1f5c3f" />
+<meta name="description" content="تطبيق لمتابعة وتقييم الأعمال الصالحة في عشر ذي الحجة" />
+<title>رفيق العشر | ذو الحجة</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --primary:#1f5c3f;
+    --primary-dark:#0f462f;
+    --secondary:#f5c66b;
+    --bg:#f8f5ee;
+    --card:#ffffff;
+    --text:#203124;
+    --muted:#6b7280;
+    --success:#2e9e5b;
+    --warning:#dc2626;
+    --danger:#b91c1c;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Cairo',sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#0f2f21,#1d4e36);
+    min-height:100vh;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:var(--bg);
+    border-radius:35px;
+    overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,.25);
+}
+
+/* Dark Mode */
+@media (prefers-color-scheme: dark){
+    :root{
+        --bg:#1a1a2e;
+        --card:#16213e;
+        --text:#e2e2e2;
+        --muted:#a0a0a0;
+    }
+    .container{
+        background:var(--bg);
+    }
+    .activity,.stats-box,.notes-box,.card{
+        background:var(--card);
+        color:var(--text);
+    }
+    .quote-box{
+        background:#2a2a3e;
+        color:#f5c66b;
+    }
+    .day-btn{
+        background:#2a2a3e;
+        color:var(--text);
+    }
+    .status-btn.low{
+        background:#374151;
+        color:#e2e2e2;
+    }
+    footer{
+        background:#0f0f1a;
+    }
+}
+
+.header{
+    background:linear-gradient(135deg,var(--primary),#2d7a55);
+    padding:35px 25px;
+    color:white;
+    text-align:center;
+    position:relative;
+}
+
+.header h1{
+    font-size:2.2rem;
+    margin-bottom:10px;
+}
+
+.header p{
+    opacity:.9;
+}
+
+.hijri-date{
+    background:rgba(255,255,255,0.2);
+    display:inline-block;
+    padding:8px 18px;
+    border-radius:50px;
+    margin-top:12px;
+    font-size:0.9rem;
+}
+
+.top-cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:15px;
+    padding:20px;
+}
+
+.card{
+    background:var(--card);
+    padding:18px;
+    border-radius:22px;
+    text-align:center;
+    box-shadow:0 4px 12px rgba(0,0,0,.05);
+}
+
+.card h3{
+    color:var(--muted);
+    font-size:.9rem;
+    margin-bottom:8px;
+}
+
+.card .value{
+    font-size:2rem;
+    font-weight:800;
+    color:var(--primary);
+}
+
+.progress-box{
+    padding:0 20px 20px;
+}
+
+.progress-title{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:8px;
+    font-weight:700;
+}
+
+.progress-bg{
+    height:16px;
+    background:#ddd;
+    border-radius:50px;
+    overflow:hidden;
+}
+
+.progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#2e9e5b,#69d18d);
+    transition:.4s;
+}
+
+.quote-box{
+    margin:0 20px 20px;
+    background:#fff8e7;
+    padding:18px;
+    border-radius:22px;
+    text-align:center;
+    color:#6b4f1d;
+    font-weight:700;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.quote-box:hover{
+    transform:scale(1.01);
+}
+
+.days{
+    display:flex;
+    gap:10px;
+    overflow-x:auto;
+    padding:0 20px 20px;
+    scrollbar-width: thin;
+}
+
+.day-btn{
+    border:none;
+    background:#e6e1d7;
+    padding:12px 18px;
+    border-radius:18px;
+    cursor:pointer;
+    font-weight:700;
+    white-space:nowrap;
+    transition:.2s;
+}
+
+.day-btn.active{
+    background:var(--primary);
+    color:white;
+}
+
+.day-btn.done{
+    border:2px solid var(--success);
+    position:relative;
+}
+
+.day-btn.done::after{
+    content:"✓";
+    background:var(--success);
+    color:white;
+    border-radius:50%;
+    width:18px;
+    height:18px;
+    font-size:12px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    position:absolute;
+    top:-5px;
+    right:-5px;
+}
+
+.activities{
+    padding:0 20px 20px;
+}
+
+.activity{
+    background:white;
+    border-radius:25px;
+    padding:18px;
+    margin-bottom:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    transition:.2s;
+    flex-wrap:wrap;
+}
+
+.activity:hover{
+    transform:translateY(-2px);
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+.info{
+    flex:2;
+    min-width:150px;
+}
+
+.info h2{
+    font-size:1.1rem;
+    margin-bottom:4px;
+}
+
+.info p{
+    color:var(--muted);
+    font-size:.9rem;
+}
+
+.actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.status-btn{
+    border:none;
+    padding:8px 12px;
+    border-radius:14px;
+    cursor:pointer;
+    font-weight:700;
+    transition:.2s;
+    font-size:0.85rem;
+}
+
+.low{ background:#f3f4f6; color:#374151; }
+.medium{ background:#fde68a; color:#92400e; }
+.high{ background:#bbf7d0; color:#166534; }
+
+.remove-btn{
+    background:#fee2e2;
+    color:#991b1b;
+    border:none;
+    padding:8px 12px;
+    border-radius:14px;
+    cursor:pointer;
+    font-weight:700;
+    transition:.2s;
+    font-size:0.85rem;
+}
+
+.active-level{
+    outline:3px solid var(--primary);
+    transform:scale(1.02);
+}
+
+.dhikr-counter{
+    background:linear-gradient(135deg,#2d7a55,#1f5c3f);
+    margin:0 20px 20px;
+    padding:20px;
+    border-radius:25px;
+    color:white;
+}
+
+.dhikr-counter h3{
+    text-align:center;
+    margin-bottom:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+}
+
+.counter-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:15px;
+}
+
+.counter-item{
+    background:rgba(255,255,255,0.15);
+    border-radius:20px;
+    padding:12px;
+    text-align:center;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.counter-item:hover{
+    background:rgba(255,255,255,0.25);
+    transform:scale(1.02);
+}
+
+.counter-word{
+    font-size:1.3rem;
+    font-weight:800;
+    margin-bottom:8px;
+}
+
+.counter-number{
+    font-size:1.8rem;
+    font-weight:800;
+}
+
+.counter-reset{
+    background:rgba(255,255,255,0.2);
+    border:none;
+    color:white;
+    padding:4px 10px;
+    border-radius:20px;
+    margin-top:8px;
+    font-size:0.7rem;
+    cursor:pointer;
+}
+
+.notes-section{
+    padding:0 20px 20px;
+}
+
+.notes-box{
+    background:white;
+    border-radius:25px;
+    padding:18px;
+}
+
+.notes-box h3{
+    color:var(--primary);
+    margin-bottom:12px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.notes-box textarea{
+    width:100%;
+    padding:12px;
+    border:1px solid #e0dbc8;
+    border-radius:16px;
+    font-family:'Cairo',sans-serif;
+    font-size:0.9rem;
+    resize:vertical;
+    background:#fefcf8;
+}
+
+.notes-box textarea:focus{
+    outline:none;
+    border-color:var(--primary);
+}
+
+.footer-buttons{
+    padding:20px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:15px;
+}
+
+.footer-buttons button{
+    border:none;
+    padding:15px;
+    border-radius:18px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.reset{ background:#dc2626; color:white; }
+.reset:hover{ background:#b91c1c; transform:translateY(-2px); }
+.export{ background:var(--primary); color:white; }
+.export:hover{ background:#0f462f; transform:translateY(-2px); }
+
+.stats-section{ padding:20px; }
+.stats-box{ background:white; border-radius:25px; padding:20px; }
+.stats-box h2{ margin-bottom:15px; color:var(--primary); }
+
+.stat-line{
+    margin-bottom:12px;
+    padding:8px;
+    background:#faf7f0;
+    border-radius:12px;
+}
+
+.stat-line span{ font-weight:700; color:var(--primary); }
+.stat-line div{ margin-top:5px; font-size:1.1rem; }
+
+footer{
+    text-align:center;
+    padding:18px;
+    color:#777;
+    background:#f2eee4;
+}
+
+@media(max-width:700px){
+    .activity{ flex-direction:column; align-items:stretch; }
+    .actions{ justify-content:center; }
+    .counter-grid{ grid-template-columns:1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🌙 رفيق العشر</h1>
+        <p>متابعة الأعمال الصالحة في عشر ذي الحجة</p>
+        <div class="hijri-date" id="hijriDate">جاري التحميل...</div>
+    </div>
+
+    <div class="top-cards">
+        <div class="card">
+            <h3>🏆 إنجاز اليوم</h3>
+            <div class="value" id="todayDone">0</div>
+        </div>
+        <div class="card">
+            <h3>📊 إجمالي الإنجاز</h3>
+            <div class="value" id="totalDone">0</div>
+        </div>
+        <div class="card">
+            <h3>💯 نسبة الالتزام</h3>
+            <div class="value" id="commitment">0%</div>
+        </div>
+    </div>
+
+    <div class="progress-box">
+        <div class="progress-title">
+            <span>📈 تقدمك في العشر</span>
+            <span id="progressText">0%</span>
+        </div>
+        <div class="progress-bg">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <div class="quote-box" id="dailyQuote" onclick="refreshQuote()">
+        خير أيام الدنيا 🌿 <span style="font-size:0.7rem;">(اضغط لتحديث)</span>
+    </div>
+
+    <div class="dhikr-counter">
+        <h3>🕌 عداد التكبير 🕌</h3>
+        <div class="counter-grid">
+            <div class="counter-item" onclick="incrementDhikr('subhan')">
+                <div class="counter-word">سبحان الله</div>
+                <div class="counter-number" id="subhanCount">0</div>
+                <button class="counter-reset" onclick="event.stopPropagation(); resetDhikr('subhan')">↺</button>
+            </div>
+            <div class="counter-item" onclick="incrementDhikr('hamd')">
+                <div class="counter-word">الحمد لله</div>
+                <div class="counter-number" id="hamdCount">0</div>
+                <button class="counter-reset" onclick="event.stopPropagation(); resetDhikr('hamd')">↺</button>
+            </div>
+            <div class="counter-item" onclick="incrementDhikr('allahu')">
+                <div class="counter-word">الله أكبر</div>
+                <div class="counter-number" id="allahuCount">0</div>
+                <button class="counter-reset" onclick="event.stopPropagation(); resetDhikr('allahu')">↺</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="days" id="daysContainer"></div>
+    <div class="activities" id="activitiesContainer"></div>
+
+    <div class="notes-section">
+        <div class="notes-box">
+            <h3>📝 ملاحظات اليوم</h3>
+            <textarea id="dailyNotes" rows="3" placeholder="اكتب دعاءك، هدفك، أو أي ملاحظة..."></textarea>
+        </div>
+    </div>
+
+    <div class="stats-section">
+        <div class="stats-box">
+            <h2>📊 الإحصائيات</h2>
+            <div class="stat-line">
+                <span>🌟 أكثر عبادة التزمت بها:</span>
+                <div id="topActivity">لا يوجد</div>
+            </div>
+            <div class="stat-line">
+                <span>✅ عدد الأيام المكتملة:</span>
+                <div id="completedDays">0</div>
+            </div>
+            <div class="stat-line">
+                <span>📊 جودة الإنجاز (المتوسط):</span>
+                <div id="dailyAvg">0%</div>
+            </div>
+            <div class="stat-line">
+                <span>🕌 إجمالي التكبيرات:</span>
+                <div id="totalDhikr">0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-buttons">
+        <button class="export" onclick="shareProgress()">📸 مشاركة الإنجاز</button>
+        <button class="reset" onclick="resetAll()">🗑️ مسح البيانات</button>
+    </div>
+
+    <footer>
+        تقبل الله منا ومنكم صالح الأعمال 🤍
+    </footer>
+</div>
+
+<script>
+const SCORES = { low:1, medium:2, high:3 };
+
+const activities = [
+    {id:1, name:"📖 القرآن", desc:"ورد يومي أو ختمة"},
+    {id:2, name:"🤲 الصيام", desc:"صيام التطوع"},
+    {id:3, name:"🕌 النوافل", desc:"قيام - ضحى - رواتب"},
+    {id:4, name:"💖 الأذكار", desc:"استغفار وتسبيح"},
+    {id:5, name:"💰 الصدقة", desc:"مساعدة أو إطعام"}
+];
+
+const quotes = [
+    "خير أيام الدنيا 🌿",
+    "أكثروا من التكبير والتحميد 🤍",
+    "يوم عرفة فرصة عظيمة للدعاء ✨",
+    "اجعل لك ورداً يومياً من القرآن 📖",
+    "الصدقة تطفئ الخطيئة 🔥💧",
+    "صيام يوم عرفة يكفر سنتين 🤲",
+    "الذكر في العشر أجر عظيم 💚",
+    "قيام الليل من أعظم القربات 🌙"
+];
+
+let currentDay = 0;
+let data = JSON.parse(localStorage.getItem("hijjahData_v2")) || {};
+let notes = JSON.parse(localStorage.getItem("hijjahNotes_v2")) || {};
+let dhikr = JSON.parse(localStorage.getItem("hijjahDhikr_v2")) || {};
+
+function initData(){
+    for(let d=0; d<10; d++){
+        if(data[d] === undefined) data[d] = {};
+        if(notes[d] === undefined) notes[d] = "";
+        if(dhikr[d] === undefined){
+            dhikr[d] = { subhan:0, hamd:0, allahu:0 };
+        }
+        activities.forEach(a=>{
+            if(data[d][a.id] === undefined){
+                data[d][a.id] = "none";
+            }
+        });
+    }
+    save();
+}
+
+function save(){
+    localStorage.setItem("hijjahData_v2", JSON.stringify(data));
+    localStorage.setItem("hijjahNotes_v2", JSON.stringify(notes));
+    localStorage.setItem("hijjahDhikr_v2", JSON.stringify(dhikr));
+}
+
+function getDayQualityScore(dayIndex){
+    let totalScore = 0;
+    let maxScore = activities.length * 3;
+    activities.forEach(act=>{
+        const val = data[dayIndex][act.id];
+        if(val !== "none" && SCORES[val]){
+            totalScore += SCORES[val];
+        }
+    });
+    return maxScore > 0 ? Math.floor((totalScore / maxScore) * 100) : 0;
+}
+
+function getTotalQualityScore(){
+    let totalScore = 0;
+    let maxScore = activities.length * 3 * 10;
+    for(let d=0; d<10; d++){
+        activities.forEach(act=>{
+            const val = data[d][act.id];
+            if(val !== "none" && SCORES[val]){
+                totalScore += SCORES[val];
+            }
+        });
+    }
+    return maxScore > 0 ? Math.floor((totalScore / maxScore) * 100) : 0;
+}
+
+function isDayCompleted(dayIndex){
+    let count = 0;
+    activities.forEach(act=>{
+        if(data[dayIndex][act.id] !== "none") count++;
+    });
+    return count >= 3;
+}
+
+function renderDays(){
+    const container = document.getElementById("daysContainer");
+    container.innerHTML = "";
+    for(let i=0;i<10;i++){
+        const btn = document.createElement("button");
+        btn.className = "day-btn";
+        if(i===currentDay) btn.classList.add("active");
+        if(isDayCompleted(i)) btn.classList.add("done");
+        btn.innerHTML = i===8 ? "يوم عرفة ✨" : i===9 ? "يوم النحر 🕋" : `اليوم ${i+1}`;
+        
+        // تم إصلاح السطر القادم لمنع التشغيل اللانهائي التلقائي
+        btn.onclick = () => { currentDay = i; renderAll(); };
+        container.appendChild(btn);
+    }
+}
+
+function renderActivities(){
+    const container = document.getElementById("activitiesContainer");
+    container.innerHTML = "";
+    activities.forEach(act=>{
+        const level = data[currentDay][act.id];
+        const div = document.createElement("div");
+        div.className = "activity";
+        div.innerHTML = `
+            <div class="info">
+                <h2>${act.name}</h2>
+                <p>${act.desc}</p>
+            </div>
+            <div class="actions">
+                <button class="status-btn low ${level==="low"?"active-level":""}" data-act="${act.id}" data-level="low">📘 قليل</button>
+                <button class="status-btn medium ${level==="medium"?"active-level":""}" data-act="${act.id}" data-level="medium">📗 متوسط</button>
+                <button class="status-btn high ${level==="high"?"active-level":""}" data-act="${act.id}" data-level="high">📕 ممتاز</button>
+                <button class="remove-btn" data-act="${act.id}" data-remove="true">❌ إزالة</button>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+
+    document.querySelectorAll(".status-btn").forEach(btn=>{
+        btn.onclick = () => {
+            const actId = parseInt(btn.dataset.act);
+            const level = btn.dataset.level;
+            setLevel(actId, level);
+        };
+    });
+    document.querySelectorAll(".remove-btn").forEach(btn=>{
+        btn.onclick = () => {
+            const actId = parseInt(btn.dataset.act);
+            setLevel(actId, "none");
+        };
+    });
+}
+
+function setLevel(id, level){
+    data[currentDay][id] = level;
+    save();
+    renderAll();
+}
+
+function renderNotes(){
+    const notesArea = document.getElementById("dailyNotes");
+    if(notesArea){
+        notesArea.value = notes[currentDay] || "";
+        notesArea.oninput = function(){
+            notes[currentDay] = notesArea.value;
+            localStorage.setItem("hijjahNotes_v2", JSON.stringify(notes));
+        };
+    }
+}
+
+function renderDhikr(){
+    const dayDhikr = dhikr[currentDay] || { subhan:0, hamd:0, allahu:0 };
+    document.getElementById("subhanCount").textContent = dayDhikr.subhan || 0;
+    document.getElementById("hamdCount").textContent = dayDhikr.hamd || 0;
+    document.getElementById("allahuCount").textContent = dayDhikr.allahu || 0;
+}
+
+function incrementDhikr(type){
+    if(!dhikr[currentDay]) dhikr[currentDay] = { subhan:0, hamd:0, allahu:0 };
+    dhikr[currentDay][type]++;
+    save();
+    renderDhikr();
+    renderStats();
+}
+
+function resetDhikr(type){
+    if(dhikr[currentDay]) dhikr[currentDay][type] = 0;
+    save();
+    renderDhikr();
+    renderStats();
+}
+
+function getTotalDhikr(){
+    let total = 0;
+    for(let d=0; d<10; d++){
+        if(dhikr[d]){
+            total += (dhikr[d].subhan||0) + (dhikr[d].hamd||0) + (dhikr[d].allahu||0);
+        }
+    }
+    return total;
+}
+
+function renderStats(){
+    let todayCompleted = 0;
+    let activityCounter = {};
+    activities.forEach(a=>activityCounter[a.name]=0);
+    let completedDays = 0;
+
+    for(let d=0; d<10; d++){
+        let dayActs = 0;
+        activities.forEach(a=>{
+            const val = data[d][a.id];
+            if(val !== "none"){
+                dayActs++;
+                activityCounter[a.name]++;
+            }
+        });
+        if(dayActs >= 3) completedDays++;
+        if(d === currentDay) todayCompleted = dayActs;
+    }
+
+    const todayQuality = getDayQualityScore(currentDay);
+    document.getElementById("todayDone").innerHTML = `${todayCompleted}<span style="font-size:0.8rem;"> (${todayQuality}%)</span>`;
+    
+    const totalQuality = getTotalQualityScore();
+    document.getElementById("totalDone").innerHTML = `${totalQuality}%`;
+    document.getElementById("commitment").innerText = totalQuality + "%";
+    document.getElementById("progressText").innerText = totalQuality + "%";
+    document.getElementById("progressFill").style.width = totalQuality + "%";
+    document.getElementById("completedDays").innerText = completedDays;
+    
+    let top = "لا يوجد";
+    let max = 0;
+    for(let key in activityCounter){
+        if(activityCounter[key] > max){
+            max = activityCounter[key];
+            top = key;
+        }
+    }
+    document.getElementById("topActivity").innerHTML = `${top} <span style="font-size:0.8rem;">(${max} مرة)</span>`;
+    
+    let avgQuality = 0;
+    for(let d=0; d<10; d++) avgQuality += getDayQualityScore(d);
+    avgQuality = Math.floor(avgQuality / 10);
+    document.getElementById("dailyAvg").innerHTML = avgQuality + "%";
+    
+    document.getElementById("totalDhikr").innerText = getTotalDhikr();
+}
+
+function getHijriDate(){
+    try{
+        const date = new Date();
+        const hijri = new Intl.DateTimeFormat('ar-TN-u-ca-islamic', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            weekday: 'long'
+        }).format(date);
+        document.getElementById("hijriDate").innerHTML = hijri + " هـ";
+    } catch(e){
+        document.getElementById("hijriDate").innerHTML = "عشر ذي الحجة المباركة";
+    }
+}
+
+function randomQuote(){
+    const q = quotes[Math.floor(Math.random()*quotes.length)];
+    document.getElementById("dailyQuote").innerHTML = q + ' <span style="font-size:0.7rem;">(اضغط لتحديث)</span>';
+}
+
+function refreshQuote(){ randomQuote(); }
+
+function resetAll(){
+    const confirmed = confirm("⚠️ تنبيه ⚠️\n\nهل أنت متأكد من حذف جميع البيانات؟\n\nلا يمكن استرجاع البيانات بعد الحذف");
+    if(confirmed){
+        localStorage.clear();
+        alert("✓ تم حذف جميع البيانات بنجاح");
+        location.reload();
+    }
+}
+
+function shareProgress(){
+    const totalQuality = getTotalQualityScore();
+    const completedDays = document.getElementById("completedDays").innerText;
+    const totalDhikr = getTotalDhikr();
+    const message = `🌟 إنجازي في عشر ذي الحجة 🌟\n\n📊 نسبة الالتزام: ${totalQuality}%\n✅ أيام مكتملة: ${completedDays}/10\n🕌 إجمالي التكبيرات: ${totalDhikr}\n\n🤲 تقبل الله منا ومنكم صالح الأعمال`;
+    if(navigator.share){
+        navigator.share({ title: 'إنجازي في عشر ذي الحجة', text: message }).catch(()=>{});
+    } else {
+        alert(message + "\n\n📸 يمكنك تصوير الشاشة لمشاركتها!");
+    }
+}
+
+function renderAll(){
+    renderDays();
+    renderActivities();
+    renderNotes();
+    renderDhikr();
+    renderStats();
+}
+
+initData();
+renderAll();
+randomQuote();
+getHijriDate();
+</script>
+</body>
+</html>
